@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Book Lady — A Story</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Cinzel:wght@400;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink: #1a1209;
+      --parchment: #f5ede0;
+      --amber: #c8883a;
+      --amber-light: #e8b06a;
+      --sepia: #7a5c3a;
+      --sepia-light: #a07850;
+      --fog: #e8ddd0;
+      --dust: #d4c4b0;
+      --ghost: rgba(200,136,58,0.12);
+      --glow: rgba(200,136,58,0.35);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: #120d07;
+      color: var(--ink);
+      font-family: 'EB Garamond', Georgia, serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ─── NOISE TEXTURE OVERLAY ─── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.5;
+    }
+
+    /* ─── NAVBAR ─── */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 clamp(1.5rem, 5vw, 4rem);
+      height: 68px;
+      background: rgba(18, 13, 7, 0.7);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(200,136,58,0.15);
+      transition: background 0.4s;
+    }
+
+    .navbar.scrolled {
+      background: rgba(18, 13, 7, 0.92);
+      border-bottom-color: rgba(200,136,58,0.25);
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      text-decoration: none;
+    }
+
+    .nav-brand-icon {
+      font-size: 1.3rem;
+      filter: sepia(1) saturate(2) hue-rotate(-10deg);
+    }
+
+    .nav-brand-text {
+      font-family: 'Cinzel', serif;
+      font-size: 0.95rem;
+      letter-spacing: 0.18em;
+      color: var(--amber-light);
+      font-weight: 600;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 1.4rem;
+    }
+
+    .nav-label {
+      font-family: 'Cinzel', serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      color: rgba(200,136,58,0.6);
+      text-transform: uppercase;
+    }
+
+    .btn-top {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.45rem 1.1rem;
+      background: transparent;
+      border: 1px solid rgba(200,136,58,0.4);
+      color: var(--amber-light);
+      font-family: 'Cinzel', serif;
+      font-size: 0.68rem;
+      letter-spacing: 0.15em;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.3s;
+      border-radius: 2px;
+    }
+
+    .btn-top:hover {
+      background: rgba(200,136,58,0.1);
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    .btn-top svg {
+      width: 12px;
+      height: 12px;
+      transition: transform 0.3s;
+    }
+
+    .btn-top:hover svg {
+      transform: translateY(-2px);
+    }
+
+    /* ─── HERO / COVER ─── */
+    .cover {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8rem 2rem 5rem;
+      background:
+        radial-gradient(ellipse 70% 60% at 50% 30%, rgba(200,136,58,0.08) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 40% at 20% 80%, rgba(120,80,40,0.06) 0%, transparent 60%),
+        linear-gradient(180deg, #1a1007 0%, #120d07 60%, #0d0a05 100%);
+      overflow: hidden;
+    }
+
+    .cover-particles {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .particle {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      background: var(--amber);
+      border-radius: 50%;
+      opacity: 0;
+      animation: float-up linear infinite;
+    }
+
+    .particle:nth-child(1)  { left: 15%; animation-duration: 8s; animation-delay: 0s;   width: 1px; height: 1px; }
+    .particle:nth-child(2)  { left: 28%; animation-duration: 11s; animation-delay: 2s; }
+    .particle:nth-child(3)  { left: 42%; animation-duration: 9s; animation-delay: 4s;   width: 1px; height: 1px; }
+    .particle:nth-child(4)  { left: 58%; animation-duration: 13s; animation-delay: 1s; }
+    .particle:nth-child(5)  { left: 72%; animation-duration: 7s; animation-delay: 5s;   width: 1px; height: 1px; }
+    .particle:nth-child(6)  { left: 85%; animation-duration: 10s; animation-delay: 3s; }
+    .particle:nth-child(7)  { left: 35%; animation-duration: 12s; animation-delay: 6s;  width: 1px; height: 1px; }
+    .particle:nth-child(8)  { left: 65%; animation-duration: 8.5s; animation-delay: 7s; }
+
+    @keyframes float-up {
+      0%   { bottom: -5%; opacity: 0; transform: translateX(0); }
+      10%  { opacity: 0.7; }
+      50%  { transform: translateX(20px); }
+      90%  { opacity: 0.3; }
+      100% { bottom: 105%; opacity: 0; transform: translateX(-10px); }
+    }
+
+    .cover-ornament {
+      font-size: 2.5rem;
+      opacity: 0.5;
+      margin-bottom: 2rem;
+      animation: breathe 4s ease-in-out infinite;
+    }
+
+    @keyframes breathe {
+      0%, 100% { opacity: 0.4; transform: scale(1); }
+      50% { opacity: 0.7; transform: scale(1.05); }
+    }
+
+    .cover-eyebrow {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(0.6rem, 1.5vw, 0.72rem);
+      letter-spacing: 0.35em;
+      color: var(--amber);
+      text-transform: uppercase;
+      margin-bottom: 1.4rem;
+      opacity: 0.8;
+    }
+
+    .cover-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(3.8rem, 10vw, 8rem);
+      font-weight: 300;
+      color: var(--parchment);
+      line-height: 0.95;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.5rem;
+      text-shadow: 0 0 60px rgba(200,136,58,0.2);
+    }
+
+    .cover-title em {
+      font-style: italic;
+      color: var(--amber-light);
+      font-weight: 300;
+    }
+
+    .cover-subtitle {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(0.9rem, 2.5vw, 1.15rem);
+      font-style: italic;
+      color: var(--sepia-light);
+      letter-spacing: 0.06em;
+      margin-top: 1.2rem;
+      margin-bottom: 3rem;
+    }
+
+    .cover-divider {
+      width: 80px;
+      height: 1px;
+      background: linear-gradient(to right, transparent, var(--amber), transparent);
+      margin: 0 auto 3rem;
+    }
+
+    .cover-meta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .meta-item {
+      font-family: 'Cinzel', serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      color: rgba(200,136,58,0.6);
+      text-transform: uppercase;
+    }
+
+    .meta-dot {
+      width: 3px;
+      height: 3px;
+      background: rgba(200,136,58,0.3);
+      border-radius: 50%;
+    }
+
+    .scroll-hint {
+      position: absolute;
+      bottom: 2.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.4rem;
+      opacity: 0.4;
+      animation: pulse-down 2s ease-in-out infinite;
+    }
+
+    .scroll-hint span {
+      font-family: 'Cinzel', serif;
+      font-size: 0.55rem;
+      letter-spacing: 0.3em;
+      color: var(--amber);
+      text-transform: uppercase;
+    }
+
+    .scroll-arrow {
+      width: 1px;
+      height: 28px;
+      background: linear-gradient(to bottom, var(--amber), transparent);
+    }
+
+    @keyframes pulse-down {
+      0%, 100% { opacity: 0.3; transform: translateX(-50%) translateY(0); }
+      50% { opacity: 0.6; transform: translateX(-50%) translateY(4px); }
+    }
+
+    /* ─── STORY SECTION ─── */
+    .story-section {
+      background: var(--parchment);
+      position: relative;
+    }
+
+    .story-section::before {
+      content: '';
+      display: block;
+      height: 80px;
+      background: linear-gradient(to bottom, #120d07, var(--parchment));
+    }
+
+    .story-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 2rem clamp(1.5rem, 5vw, 3rem) 5rem;
+    }
+
+    /* ─── PARAGRAPHS ─── */
+    .story-body {
+      font-size: clamp(1rem, 2.2vw, 1.12rem);
+      line-height: 1.9;
+      color: #2a1f12;
+    }
+
+    .story-body p {
+      margin-bottom: 1.6em;
+    }
+
+    /* Short/atmospheric lines */
+    .story-body .line-break {
+      display: block;
+      margin-bottom: 0.35em;
+    }
+
+    .story-body .em-line {
+      display: block;
+      text-align: center;
+      font-style: italic;
+      color: var(--sepia);
+      font-size: 1.05em;
+      margin: 1.4em 0;
+      letter-spacing: 0.03em;
+    }
+
+    .story-body .scene-break {
+      text-align: center;
+      color: var(--amber);
+      letter-spacing: 0.5em;
+      margin: 2.5em 0;
+      font-size: 0.9em;
+      opacity: 0.6;
+    }
+
+    .story-body .chapter-head {
+      font-family: 'Cinzel', serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.35em;
+      color: var(--sepia-light);
+      text-transform: uppercase;
+      text-align: center;
+      margin: 3rem 0 2rem;
+      opacity: 0.7;
+    }
+
+    /* Drop cap for first paragraph */
+    .story-body .first-para::first-letter {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 4.2em;
+      font-weight: 600;
+      float: left;
+      line-height: 0.8;
+      margin-right: 0.08em;
+      margin-top: 0.05em;
+      color: var(--amber);
+    }
+
+    /* Dialogue / emphasis */
+    .story-body em, .story-body i {
+      font-style: italic;
+      color: #3d2510;
+    }
+
+    /* Section title decorative */
+    .section-deco {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    .section-deco .deco-line {
+      width: 60px;
+      height: 1px;
+      background: linear-gradient(to right, transparent, var(--sepia-light), transparent);
+      margin: 0.8rem auto;
+    }
+
+    .section-deco .deco-icon {
+      font-size: 1.3rem;
+      opacity: 0.5;
+    }
+
+    /* Inline quote blocks */
+    .story-body blockquote {
+      border-left: 2px solid rgba(200,136,58,0.4);
+      padding: 0.5em 1.5em;
+      margin: 1.5em 0;
+      font-style: italic;
+      color: var(--sepia);
+    }
+
+    /* ─── ENDING VERSE ─── */
+    .ending-verse {
+      text-align: center;
+      margin: 3rem auto 0;
+      padding: 2.5rem;
+      border: 1px solid rgba(122,92,58,0.2);
+      border-radius: 2px;
+      background: rgba(200,136,58,0.04);
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1.05rem;
+      color: var(--sepia);
+      line-height: 2;
+    }
+
+    .ending-verse p {
+      margin: 0;
+    }
+
+    /* ─── FOOTER ─── */
+    .footer {
+      background: #0d0a05;
+      padding: 4rem clamp(1.5rem, 5vw, 4rem) 2.5rem;
+      text-align: center;
+      border-top: 1px solid rgba(200,136,58,0.1);
+    }
+
+    .footer-ornament {
+      font-size: 1.8rem;
+      opacity: 0.35;
+      margin-bottom: 1.5rem;
+      display: block;
+    }
+
+    .footer-title {
+      font-family: 'Cinzel', serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.3em;
+      color: rgba(200,136,58,0.5);
+      text-transform: uppercase;
+      margin-bottom: 0.6rem;
+    }
+
+    .footer-quote {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1rem;
+      color: rgba(200,136,58,0.4);
+      margin-bottom: 2.5rem;
+      line-height: 1.7;
+    }
+
+    .footer-divider {
+      width: 50px;
+      height: 1px;
+      background: linear-gradient(to right, transparent, rgba(200,136,58,0.3), transparent);
+      margin: 0 auto 2.5rem;
+    }
+
+    .btn-review {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.75rem 2rem;
+      background: transparent;
+      border: 1px solid rgba(200,136,58,0.45);
+      color: var(--amber-light);
+      font-family: 'Cinzel', serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border-radius: 2px;
+      transition: all 0.35s;
+      cursor: pointer;
+    }
+
+    .btn-review:hover {
+      background: rgba(200,136,58,0.1);
+      border-color: var(--amber);
+      color: var(--amber);
+      box-shadow: 0 0 20px rgba(200,136,58,0.12);
+    }
+
+    .footer-copy {
+      margin-top: 3rem;
+      font-family: 'Cinzel', serif;
+      font-size: 0.58rem;
+      letter-spacing: 0.2em;
+      color: rgba(200,136,58,0.2);
+      text-transform: uppercase;
+    }
+
+    /* ─── SCROLL TO TOP PULSE ─── */
+    #topAnchor { position: absolute; top: 0; }
+
+    /* ─── FADE IN ANIMATION ON LOAD ─── */
+    .cover-ornament, .cover-eyebrow, .cover-title, .cover-subtitle, .cover-divider, .cover-meta {
+      opacity: 0;
+      animation: fade-rise 1s ease forwards;
+    }
+    .cover-ornament   { animation-delay: 0.2s; }
+    .cover-eyebrow    { animation-delay: 0.5s; }
+    .cover-title      { animation-delay: 0.7s; }
+    .cover-subtitle   { animation-delay: 1.0s; }
+    .cover-divider    { animation-delay: 1.2s; }
+    .cover-meta       { animation-delay: 1.4s; }
+
+    @keyframes fade-rise {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 600px) {
+      .cover-title { font-size: clamp(3rem, 14vw, 4.5rem); }
+      .navbar { padding: 0 1.2rem; }
+      .nav-label { display: none; }
+      .story-inner { padding: 1rem 1.3rem 4rem; }
+    }
+  </style>
+</head>
+<body>
+  <span id="topAnchor"></span>
+
+  <!-- ═══ NAVBAR ═══ -->
+  <nav class="navbar" id="navbar">
+    <a href="#topAnchor" class="nav-brand">
+      <span class="nav-brand-icon">📖</span>
+      <span class="nav-brand-text">Book Lady</span>
+    </a>
+    <div class="nav-right">
+      <span class="nav-label">A Story</span>
+      <a href="#topAnchor" class="btn-top">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="18 15 12 9 6 15"/>
+        </svg>
+        Kembali ke Atas
+      </a>
+    </div>
+  </nav>
+
+  <!-- ═══ COVER ═══ -->
+  <section class="cover" id="cover">
+    <div class="cover-particles">
+      <span class="particle"></span>
+      <span class="particle"></span>
+      <span class="particle"></span>
+      <span class="particle"></span>
+      <span class="particle"></span>
+      <span class="particle"></span>
+      <span class="particle"></span>
+      <span class="particle"></span>
+    </div>
+
+    <div class="cover-ornament">✦</div>
+    <p class="cover-eyebrow">A Short Novel</p>
+    <h1 class="cover-title">Book<br/><em>Lady</em></h1>
+    <p class="cover-subtitle">Not everything that is lost needs to return,<br/>and not every love needs a happy ending to become eternal.</p>
+    <div class="cover-divider"></div>
+    <div class="cover-meta">
+      <span class="meta-item">Fantasy · Romance</span>
+      <span class="meta-dot"></span>
+      <span class="meta-item">Hayden &amp; Iskha</span>
+      <span class="meta-dot"></span>
+      <span class="meta-item">2025</span>
+    </div>
+
+    <div class="scroll-hint">
+      <span>Begin Reading</span>
+      <div class="scroll-arrow"></div>
+    </div>
+  </section>
+
+  <!-- ═══ STORY ═══ -->
+  <section class="story-section" id="story">
+    <div class="story-inner">
+
+      <div class="section-deco">
+        <div class="deco-icon">❧</div>
+        <div class="deco-line"></div>
+      </div>
+
+      <div class="story-body">
+
+        <p class="first-para">
+          Rain fell gently in the afternoon, soaking the yard of an old house that hadn't heard laughter for decades.
+          Hayden stood quietly at the doorway, gazing outside. Raindrops darkened the soil.
+          After a long moment, he stepped back inside.
+        </p>
+
+        <p>
+          Not long after, he found himself standing in front of a storage room he had never known the contents of.
+          It used to be his father's place — where he worked and found peace. A worn-out room he had avoided since childhood.
+          His father had always forbidden him from entering it.
+        </p>
+
+        <blockquote>
+          "There are monsters in there," his father once said. "If you go inside, they'll come out of their hiding places and eat you."
+        </blockquote>
+
+        <p>
+          Back then, those words were enough to terrify little Hayden. Even now, as an adult long after both his parents had passed away,
+          he still didn't know what those "monsters" really were.
+        </p>
+
+        <p>
+          He stood in front of the locked door. It felt as if the room was calling him — urging him to come inside.
+        </p>
+
+        <p>
+          Hayden walked into his parents' bedroom. It, too, was in poor condition.
+          He opened the old wardrobe, his face heavy with longing. He missed them deeply.
+        </p>
+
+        <p>
+          Without thinking further, he searched for the key. Soon, he found it and hurried toward the storage room.
+          His steps slowed as he approached — hesitation and fear creeping in. What if the monsters were real?
+        </p>
+
+        <p>The rain grew heavier, pounding against the roof. Still, he continued. His cold hand touched the rusty doorknob.</p>
+
+        <p class="em-line">Creak…</p>
+
+        <p>
+          The door opened. The smell of decaying wood and dust filled the air.
+          Evening light slipped through the window, casting shadows over objects untouched by time.
+          His eyes scanned every corner until they stopped at a dark spot.
+          He stepped closer and picked up an old wooden box covered in dust.
+        </p>
+
+        <p>He paused — wondering where the monsters might appear from.</p>
+
+        <p>Then he quickly left the room, locked it again, and carried the box to his bedroom.</p>
+
+        <p class="scene-break">✦ &nbsp; ✦ &nbsp; ✦</p>
+
+        <p class="chapter-head">— The First Night —</p>
+
+        <p>
+          Inside, he placed the key on his bookshelf and opened the box. Inside were a family photograph,
+          childhood toys, and an old book with a worn cover and faded golden letters.
+        </p>
+
+        <p>
+          For some reason, his eyes were drawn immediately to the book, ignoring everything else.
+          It felt as if it held something unfinished.
+        </p>
+
+        <p>Holding his breath, Hayden opened it.</p>
+        <p>The scent of an old book filled the air.</p>
+        <p>And then…</p>
+        <p class="em-line">light appeared.</p>
+
+        <p>
+          Soft. Warm. Yet strong enough to make his heart race.
+          From within the light, a figure slowly formed.
+        </p>
+
+        <p><em>A girl.</em></p>
+
+        <p>
+          Long black hair flowing like an endless night.
+          Her eyes were deep, filled with an unexplainable sadness.
+        </p>
+
+        <blockquote>
+          "Thank you…" she said softly.
+        </blockquote>
+
+        <p>
+          Hayden froze, startled. After a moment, he managed to speak.
+        </p>
+
+        <blockquote>
+          "W-Who are you?" his voice trembled as she gently held his hand.<br/>
+          "Iskha," she replied. Nothing more.
+        </blockquote>
+
+        <p class="scene-break">✦ &nbsp; ✦ &nbsp; ✦</p>
+
+        <p class="chapter-head">— Simple Days —</p>
+
+        <p>
+          The days after that changed. At first, Hayden was filled with fear and confusion.
+          But over time, things became… normal.
+        </p>
+
+        <p>
+          Iskha wasn't a threat. She was a presence — something long missing from his life.
+        </p>
+
+        <p>
+          They began filling their days with simple things: morning walks, sitting on the balcony eating instant noodles,
+          sharing small stories, drawing, laughing at memes on TikTok, or quietly listening to music on Spotify.
+        </p>
+
+        <p>
+          Through Hayden, Iskha learned about the cold sting of rain at night, about hunger,
+          about the small things humans often ignore.
+        </p>
+
+        <p>
+          And Hayden… he learned how to live again.
+          After years of loneliness, he slowly opened the heart that had long been closed by loss.
+        </p>
+
+        <p class="scene-break">✦ &nbsp; ✦ &nbsp; ✦</p>
+
+        <p class="chapter-head">— The Price of Happiness —</p>
+
+        <p>But happiness was never whole.</p>
+
+        <p>One night, Iskha looked at him longer than usual.</p>
+
+        <blockquote>
+          "I can't stay here forever, Den," she said softly.
+        </blockquote>
+
+        <p>Those simple words shattered his world.</p>
+
+        <p>
+          She told him about her contract, about the god of life, about time —
+          about her existence being temporary.
+        </p>
+
+        <p>From that moment on, time changed. It was no longer something ordinary.</p>
+        <p class="em-line">It became something terrifying.</p>
+
+        <p>
+          Hayden was consumed by anxiety.
+          Every laugh felt fragile. Every moment together felt like a delayed goodbye.
+        </p>
+
+        <p>
+          He tried to find a way — reading the book over and over, studying every strange symbol,
+          hoping there was a way to keep her. But the more he tried…
+        </p>
+
+        <p class="em-line">the more he realized that not everything can be fought for.</p>
+
+        <p class="scene-break">✦ &nbsp; ✦ &nbsp; ✦</p>
+
+        <p class="chapter-head">— The First Farewell —</p>
+
+        <p>The day came without warning.</p>
+
+        <p>
+          An ordinary morning turned into a farewell he wasn't ready for.
+          Iskha's body slowly faded, turning into light that disappeared without a trace.
+        </p>
+
+        <p>Hayden cried out, sobbing — but nothing remained to answer him.</p>
+
+        <p>
+          The days after became dark. The house felt empty again.
+          And the book… silent, as if everything had only been a dream.
+        </p>
+
+        <p>
+          But for Hayden, it was too real to forget.
+          Longing consumed him. He began writing words he would never send,
+          just to keep Iskha alive in his memory.
+        </p>
+
+        <p class="scene-break">✦ &nbsp; ✦ &nbsp; ✦</p>
+
+        <p class="chapter-head">— The Light Returns —</p>
+
+        <p>Then one night, <em>the light returned.</em></p>
+
+        <p>Iskha appeared again — weaker, but real.</p>
+
+        <p>
+          This time, Hayden didn't ask questions. He didn't cry or protest.
+          He simply embraced her. Tightly.
+          As if afraid time would steal her again.
+        </p>
+
+        <p>
+          From then on, Hayden changed. He stopped fighting time.
+          He stopped trying to hold onto something he could never keep forever.
+        </p>
+
+        <p>He simply… lived.</p>
+        <p>Enjoying every second, every laugh, every silence.</p>
+
+        <p>
+          Their days were filled again — but now everything felt deeper.
+          More meaningful. And more fragile.
+        </p>
+
+        <p class="scene-break">✦ &nbsp; ✦ &nbsp; ✦</p>
+
+        <p class="chapter-head">— The Last Goodbye —</p>
+
+        <p>One night, under a sky full of stars, Iskha stood still.</p>
+
+        <blockquote>
+          "Hayden…" she whispered.
+        </blockquote>
+
+        <p>He already knew. Without explanation.</p>
+
+        <p>
+          There was no panic this time. No shouting.
+          He stepped closer and held her hand.
+        </p>
+
+        <blockquote>
+          "I'm here," he said softly.
+        </blockquote>
+
+        <p>Iskha smiled, tears falling down her cheeks.</p>
+
+        <p>Light began to envelop her. Slowly. Gently. Inevitably.</p>
+
+        <blockquote>
+          "I'm scared…" she whispered.
+        </blockquote>
+
+        <p>For the first time, she showed her fear. Hayden hugged her tightly.</p>
+
+        <blockquote>
+          "Me too," he admitted.
+        </blockquote>
+
+        <p>They fell silent. Only time remained.</p>
+
+        <blockquote>
+          "Hayden…"<br/>
+          "Yes…"<br/>
+          "I won't come back again."
+        </blockquote>
+
+        <p>The words lingered in the air.</p>
+
+        <p>But this time, Hayden didn't break. He smiled through his tears.</p>
+
+        <blockquote>
+          "That's okay," he said softly.<br/>
+          "Because you… have already existed."
+        </blockquote>
+
+        <p>
+          The light grew brighter. Iskha's body turned into tiny fragments that slowly disappeared.
+          And in that final embrace…
+        </p>
+
+        <p class="em-line">she was gone. Forever.</p>
+
+        <p class="scene-break">✦ &nbsp; ✦ &nbsp; ✦</p>
+
+        <p class="chapter-head">— After —</p>
+
+        <p>No miracle came. No light returned. No voice answered.</p>
+        <p>Only Hayden remained.</p>
+
+        <p>
+          Time passed. The house no longer felt frightening.
+          The old storage room was no longer something he avoided — but something precious.
+          A place where he had once truly lived.
+        </p>
+
+        <p>
+          The book remained. But it never glowed again.
+          Its pages were silent. As if the story had truly ended.
+        </p>
+
+        <p>
+          One night, Hayden sat beneath a calm sky.
+          Older now. More at peace. But still holding the same memories.
+        </p>
+
+        <p>He looked at the stars for a long time, and smiled softly.</p>
+
+        <blockquote>
+          "Iskha…"
+        </blockquote>
+
+        <p>The wind blew gently. It carried no answers. No miracles.</p>
+        <p>But for the first time… that was enough.</p>
+
+        <div class="ending-verse">
+          <p>Because Hayden finally understood —</p>
+          <p>not everything that is lost needs to return,</p>
+          <p>and not every love needs a happy ending…</p>
+          <p><em>to become something eternal.</em></p>
+        </div>
+
+      </div><!-- /story-body -->
+
+      <div class="section-deco" style="margin-top:4rem;">
+        <div class="deco-line"></div>
+        <div class="deco-icon">❧</div>
+      </div>
+
+    </div><!-- /story-inner -->
+  </section>
+
+  <!-- ═══ FOOTER ═══ -->
+  <footer class="footer">
+    <span class="footer-ornament">📖</span>
+    <p class="footer-title">Book Lady</p>
+    <p class="footer-quote">
+      "Sometimes, the purest form of love is shown in how we accept reality, how we cherish every moment we’re given,<br/>
+      and how we find the courage to let go when the time truly comes.<br/>
+      Letting go doesn’t mean forgetting."</br>
+      It also means not forcing something that was never meant to last.
+    </p>
+
+    <div class="footer-divider"></div>
+
+    <a
+      href="https://docs.google.com/forms/d/e/1FAIpQLScVaOz1tIvJVUxJfvhStR0K1sdMyry5JT5Zv10v2-X1fmoZSg/viewform?usp=publish-editor"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="btn-review"
+    >
+      ✍️ &nbsp; Leave a Review
+    </a>
+
+    <p class="footer-copy">
+      &copy; 2025 &nbsp;·&nbsp; Book Lady &nbsp;·&nbsp; All rights reserved
+    </p>
+  </footer>
+
+  <script>
+    // Navbar scroll effect
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 60);
+    });
+  </script>
+</body>
+</html>
